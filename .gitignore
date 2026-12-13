@@ -1,0 +1,23 @@
+# Dataset, output degli esperimenti e repository esterni.
+/data/
+/outputs/
+/third_party/
+
+# File di build e cache di Python.
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# File binari, checkpoint, array e log.
+*.log
+*.zip
+*.p
+*.pkl
+*.npy
+*.npz
+*.pt
+*.pth
+
+# File del sistema operativo e dell'editor.
+.DS_Store
+.vscode/

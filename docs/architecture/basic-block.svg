@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="655" viewBox="0 0 1080 655" role="img" aria-labelledby="title description">
+  <title id="title">Residual block in the CIFAR ResNet-20</title>
+  <desc id="description">The main path runs a 3 by 3 convolution, BatchNorm and ReLU, then a second 3 by 3 convolution and BatchNorm. Its result is added to the shortcut before a final ReLU. Blocks 4 and 7 use stride 2 and option A shortcuts.</desc>
+  <defs>
+    <style>text { font-family: Arial, Helvetica, sans-serif; }</style>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9Z" fill="#142c47"/></marker>
+    <marker id="green" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9Z" fill="#007460"/></marker>
+    <marker id="gold" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9Z" fill="#a5540a"/></marker>
+  </defs>
+  <rect width="1080" height="655" rx="15" fill="white"/>
+  <text x="28" y="49" text-anchor="start" font-size="33" fill="#142c47" font-weight="700">Inside a residual block</text>
+  <text x="1052" y="46" text-anchor="end" font-size="18" fill="#465f77" font-weight="700">ResNet-20  /  BasicBlock</text>
+  <text x="29" y="82" text-anchor="start" font-size="19" fill="#465f77">The main path learns a residual F(x). The shortcut S(x) brings the input to the same shape before addition.</text>
+  <rect x="26" y="111" width="1027" height="261" rx="13" fill="#f8fafc" stroke="#d6e0e9" stroke-width="1.5"/>
+  <text x="71" y="154" text-anchor="middle" font-size="19" fill="#142c47" font-weight="700">Input</text>
+  <rect x="58" y="177" width="40" height="40" rx="3" fill="#b9d8ff" stroke="#2057a2" stroke-width="1.5"/>
+  <rect x="52" y="181" width="40" height="40" rx="3" fill="#b9d8ff" stroke="#2057a2" stroke-width="1.5"/>
+  <rect x="46" y="185" width="40" height="40" rx="3" fill="#e4f0ff" stroke="#2057a2" stroke-width="1.5"/>
+  <path d="M56 186v38 M47 195h38" stroke="#92b9e8" fill="none"/>
+  <path d="M66 186v38 M47 205h38" stroke="#92b9e8" fill="none"/>
+  <path d="M76 186v38 M47 215h38" stroke="#92b9e8" fill="none"/>
+  <text x="71" y="260" text-anchor="middle" font-size="21" fill="#142c47" font-weight="700">x</text>
+  <path d="M101 201 H164" fill="none" stroke="#142c47" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <circle cx="133" cy="201" r="4" fill="#142c47"/>
+  <rect x="167" y="142" width="202" height="119" rx="10" fill="#edf4ff" stroke="#b7d0f0" stroke-width="1.5"/>
+  <text x="268" y="173" text-anchor="middle" font-size="20" fill="#2057a2" font-weight="700">3 × 3 convolution</text>
+  <text x="268" y="201" text-anchor="middle" font-size="18" fill="#465f77">Stride s</text>
+  <text x="268" y="236" text-anchor="middle" font-size="18" fill="#142c47" font-weight="700">BatchNorm → ReLU</text>
+  <path d="M371 201 H407" fill="none" stroke="#142c47" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <rect x="410" y="142" width="202" height="119" rx="10" fill="#edf4ff" stroke="#b7d0f0" stroke-width="1.5"/>
+  <text x="511" y="173" text-anchor="middle" font-size="20" fill="#2057a2" font-weight="700">3 × 3 convolution</text>
+  <text x="511" y="201" text-anchor="middle" font-size="18" fill="#465f77">Stride 1</text>
+  <text x="511" y="236" text-anchor="middle" font-size="18" fill="#142c47" font-weight="700">BatchNorm</text>
+  <path d="M614 201 H705" fill="none" stroke="#142c47" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <text x="657" y="184" text-anchor="middle" font-size="19" fill="#2057a2" font-weight="700">F(x)</text>
+  <path d="M133 204 V318 H241" fill="none" stroke="#007460" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#green)"/>
+  <rect x="244" y="289" width="341" height="58" rx="9" fill="#e7f7f1" stroke="#97d8c6" stroke-width="1.5"/>
+  <text x="414" y="325" text-anchor="middle" font-size="20" fill="#007460" font-weight="700">Shortcut  ·  Identity or option A</text>
+  <path d="M587 318 H735 V231" fill="none" stroke="#007460" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#green)"/>
+  <text x="657" y="302" text-anchor="middle" font-size="19" fill="#007460" font-weight="700">S(x)</text>
+  <circle cx="735" cy="201" r="26" fill="white" stroke="#142c47" stroke-width="2.5"/>
+  <path d="M722 201 H748 M735 188 V214" fill="none" stroke="#142c47" stroke-width="2.4" stroke-linejoin="round"/>
+  <text x="735" y="155" text-anchor="middle" font-size="18" fill="#142c47" font-weight="700">Add</text>
+  <path d="M764 201 H810" fill="none" stroke="#142c47" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <rect x="813" y="169" width="102" height="64" rx="9" fill="#edf4ff" stroke="#b7d0f0" stroke-width="1.5"/>
+  <text x="864" y="208" text-anchor="middle" font-size="20" fill="#2057a2" font-weight="700">ReLU</text>
+  <path d="M917 201 H967" fill="none" stroke="#142c47" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <rect x="993" y="177" width="36" height="36" rx="3" fill="#b9d8ff" stroke="#2057a2" stroke-width="1.5"/>
+  <rect x="987" y="181" width="36" height="36" rx="3" fill="#b9d8ff" stroke="#2057a2" stroke-width="1.5"/>
+  <rect x="981" y="185" width="36" height="36" rx="3" fill="#b9d8ff" stroke="#2057a2" stroke-width="1.5"/>
+  <rect x="975" y="189" width="36" height="36" rx="3" fill="#e4f0ff" stroke="#2057a2" stroke-width="1.5"/>
+  <path d="M984 190v34 M976 198h34" stroke="#92b9e8" fill="none"/>
+  <path d="M993 190v34 M976 207h34" stroke="#92b9e8" fill="none"/>
+  <path d="M1002 190v34 M976 216h34" stroke="#92b9e8" fill="none"/>
+  <text x="1002" y="154" text-anchor="middle" font-size="19" fill="#142c47" font-weight="700">Output</text>
+  <text x="1002" y="260" text-anchor="middle" font-size="21" fill="#142c47" font-weight="700">y</text>
+  <text x="898" y="325" text-anchor="middle" font-size="21" fill="#142c47" font-weight="700">y = ReLU(F(x) + S(x))</text>
+  <text x="28" y="414" text-anchor="start" font-size="23" fill="#142c47" font-weight="700">How the shortcut matches the shapes</text>
+  <text x="1050" y="413" text-anchor="end" font-size="17" fill="#465f77">Channels × height × width</text>
+  <rect x="27" y="433" width="1025" height="166" rx="9" fill="white" stroke="#d6e0e9" stroke-width="1.5"/>
+  <path d="M37 434 H1042 Q1051 434 1051 443 V473 H28 V443 Q28 434 37 434Z" fill="#eef3f8"/>
+  <text x="46" y="460" text-anchor="start" font-size="18" fill="#465f77" font-weight="700">Blocks</text>
+  <text x="251" y="460" text-anchor="start" font-size="18" fill="#465f77" font-weight="700">Stride s</text>
+  <text x="374" y="460" text-anchor="start" font-size="18" fill="#465f77" font-weight="700">Input</text>
+  <text x="537" y="460" text-anchor="start" font-size="18" fill="#465f77" font-weight="700">Shortcut S(x)</text>
+  <text x="914" y="460" text-anchor="start" font-size="18" fill="#465f77" font-weight="700">Output</text>
+  <text x="46" y="501" text-anchor="start" font-size="18" fill="#142c47" font-weight="700">1–3, 5–6, 8–9</text>
+  <text x="282" y="501" text-anchor="start" font-size="18" fill="#142c47" font-weight="700">1</text>
+  <text x="374" y="501" text-anchor="start" font-size="18" fill="#142c47">Any stage</text>
+  <text x="537" y="501" text-anchor="start" font-size="18" fill="#007460">Identity</text>
+  <text x="914" y="501" text-anchor="start" font-size="18" fill="#142c47">Same as input</text>
+  <path d="M28 515 H1051" stroke="#d6e0e9"/>
+  <text x="46" y="543" text-anchor="start" font-size="18" fill="#142c47" font-weight="700">4</text>
+  <text x="282" y="543" text-anchor="start" font-size="18" fill="#142c47" font-weight="700">2</text>
+  <text x="374" y="543" text-anchor="start" font-size="18" fill="#142c47">16 × 32 × 32</text>
+  <text x="537" y="543" text-anchor="start" font-size="18" fill="#007460">Option A  ·  Add 8 zero channels per side</text>
+  <text x="914" y="543" text-anchor="start" font-size="18" fill="#142c47">32 × 16 × 16</text>
+  <path d="M28 557 H1051" stroke="#d6e0e9"/>
+  <text x="46" y="585" text-anchor="start" font-size="18" fill="#142c47" font-weight="700">7</text>
+  <text x="282" y="585" text-anchor="start" font-size="18" fill="#142c47" font-weight="700">2</text>
+  <text x="374" y="585" text-anchor="start" font-size="18" fill="#142c47">32 × 16 × 16</text>
+  <text x="537" y="585" text-anchor="start" font-size="18" fill="#007460">Option A  ·  Add 16 zero channels per side</text>
+  <text x="914" y="585" text-anchor="start" font-size="18" fill="#142c47">64 × 8 × 8</text>
+  <text x="29" y="633" text-anchor="start" font-size="18" fill="#142c47">Option A samples every other row and column, then pads the channel axis with zeros. It has no learned weights.</text>
+</svg>

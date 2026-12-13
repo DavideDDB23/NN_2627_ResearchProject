@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eesavings"
+version = "0.1.0"
+description = "Compute savings of risk-controlled early-exit networks under distribution shift"
+requires-python = ">=3.11"
+dependencies = ["torch", "torchvision", "numpy", "scipy", "pandas", "matplotlib", "scikit-learn>=1.8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

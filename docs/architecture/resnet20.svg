@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="796" viewBox="0 0 1080 796" role="img" aria-labelledby="title description">
+  <title id="title">Early-exit ResNet-20 for CIFAR</title>
+  <desc id="description">A 3 by 3 convolution feeds three stages with three residual blocks each. The first eight blocks have pooled exit heads. Block 9 uses global average pooling followed by the original classifier.</desc>
+  <defs>
+    <style>text { font-family: Arial, Helvetica, sans-serif; }</style>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9Z" fill="#142c47"/></marker>
+    <marker id="green" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9Z" fill="#007460"/></marker>
+    <marker id="gold" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9Z" fill="#a5540a"/></marker>
+  </defs>
+  <rect width="1080" height="796" rx="15" fill="white"/>
+  <text x="28" y="49" text-anchor="start" font-size="33" fill="#142c47" font-weight="700">Early-exit ResNet-20</text>
+  <text x="1052" y="46" text-anchor="end" font-size="18" fill="#465f77" font-weight="700">CIFAR-10  /  CIFAR-100</text>
+  <text x="29" y="82" text-anchor="start" font-size="19" fill="#465f77">Nine residual blocks, one prediction per block. Feature maps are shown as channels × height × width.</text>
+  <rect x="26" y="111" width="142" height="264" rx="13" fill="#f8fafc" stroke="#d6e0e9" stroke-width="1.5"/>
+  <text x="97" y="150" text-anchor="middle" font-size="20" fill="#142c47" font-weight="700">RGB input</text>
+  <text x="97" y="177" text-anchor="middle" font-size="18" fill="#465f77">3 × 32 × 32</text>
+  <path d="M97 193 V222" fill="none" stroke="#142c47" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <rect x="39" y="225" width="116" height="132" rx="9" fill="#edf4ff" stroke="#b7d0f0" stroke-width="1.5"/>
+  <text x="97" y="253" text-anchor="middle" font-size="20" fill="#2057a2" font-weight="700">Stem</text>
+  <text x="97" y="281" text-anchor="middle" font-size="18" fill="#142c47">3 × 3 conv</text>
+  <text x="97" y="309" text-anchor="middle" font-size="18" fill="#142c47">BatchNorm</text>
+  <text x="97" y="337" text-anchor="middle" font-size="18" fill="#142c47">ReLU</text>
+  <rect x="180" y="111" width="282" height="264" rx="13" fill="#f8fafc" stroke="#d6e0e9" stroke-width="1.5"/>
+  <rect x="218" y="136" width="46" height="46" rx="3" fill="#b9d8ff" stroke="#2057a2" stroke-width="1.5"/>
+  <rect x="212" y="140" width="46" height="46" rx="3" fill="#b9d8ff" stroke="#2057a2" stroke-width="1.5"/>
+  <rect x="206" y="144" width="46" height="46" rx="3" fill="#e4f0ff" stroke="#2057a2" stroke-width="1.5"/>
+  <path d="M217 145v44 M207 155h44" stroke="#92b9e8" fill="none"/>
+  <path d="M229 145v44 M207 167h44" stroke="#92b9e8" fill="none"/>
+  <path d="M240 145v44 M207 178h44" stroke="#92b9e8" fill="none"/>
+  <text x="355" y="151" text-anchor="middle" font-size="22" fill="#142c47" font-weight="700">Stage 1</text>
+  <text x="355" y="179" text-anchor="middle" font-size="19" fill="#465f77">16 × 32 × 32</text>
+  <rect x="191" y="225" width="72" height="62" rx="8" fill="#edf4ff" stroke="#b7d0f0" stroke-width="1.5"/>
+  <text x="227" y="250" text-anchor="middle" font-size="17" fill="#2057a2" font-weight="700">Block 1</text>
+  <text x="227" y="273" text-anchor="middle" font-size="17" fill="#465f77">s = 1</text>
+  <path d="M157 256 H188" fill="none" stroke="#142c47" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <path d="M227 289 V314" fill="none" stroke="#007460" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#green)"/>
+  <rect x="191" y="317" width="72" height="40" rx="8" fill="#007460" stroke="#007460" stroke-width="1.5"/>
+  <text x="227" y="343" text-anchor="middle" font-size="18" fill="white" font-weight="700">Exit 1</text>
+  <rect x="285" y="225" width="72" height="62" rx="8" fill="#edf4ff" stroke="#b7d0f0" stroke-width="1.5"/>
+  <text x="321" y="250" text-anchor="middle" font-size="17" fill="#2057a2" font-weight="700">Block 2</text>
+  <text x="321" y="273" text-anchor="middle" font-size="17" fill="#465f77">s = 1</text>
+  <path d="M264 256 H282" fill="none" stroke="#142c47" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <path d="M321 289 V314" fill="none" stroke="#007460" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#green)"/>
+  <rect x="285" y="317" width="72" height="40" rx="8" fill="#007460" stroke="#007460" stroke-width="1.5"/>
+  <text x="321" y="343" text-anchor="middle" font-size="18" fill="white" font-weight="700">Exit 2</text>
+  <rect x="379" y="225" width="72" height="62" rx="8" fill="#edf4ff" stroke="#b7d0f0" stroke-width="1.5"/>
+  <text x="415" y="250" text-anchor="middle" font-size="17" fill="#2057a2" font-weight="700">Block 3</text>
+  <text x="415" y="273" text-anchor="middle" font-size="17" fill="#465f77">s = 1</text>
+  <path d="M358 256 H376" fill="none" stroke="#142c47" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <path d="M415 289 V314" fill="none" stroke="#007460" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#green)"/>
+  <rect x="379" y="317" width="72" height="40" rx="8" fill="#007460" stroke="#007460" stroke-width="1.5"/>
+  <text x="415" y="343" text-anchor="middle" font-size="18" fill="white" font-weight="700">Exit 3</text>
+  <rect x="475" y="111" width="282" height="264" rx="13" fill="#f8fafc" stroke="#d6e0e9" stroke-width="1.5"/>
+  <rect x="522" y="140" width="34" height="34" rx="3" fill="#b9d8ff" stroke="#2057a2" stroke-width="1.5"/>
+  <rect x="516" y="144" width="34" height="34" rx="3" fill="#b9d8ff" stroke="#2057a2" stroke-width="1.5"/>
+  <rect x="510" y="148" width="34" height="34" rx="3" fill="#b9d8ff" stroke="#2057a2" stroke-width="1.5"/>
+  <rect x="504" y="152" width="34" height="34" rx="3" fill="#e4f0ff" stroke="#2057a2" stroke-width="1.5"/>
+  <path d="M512 153v32 M505 160h32" stroke="#92b9e8" fill="none"/>
+  <path d="M521 153v32 M505 169h32" stroke="#92b9e8" fill="none"/>
+  <path d="M529 153v32 M505 177h32" stroke="#92b9e8" fill="none"/>
+  <text x="650" y="151" text-anchor="middle" font-size="22" fill="#142c47" font-weight="700">Stage 2</text>
+  <text x="650" y="179" text-anchor="middle" font-size="19" fill="#465f77">32 × 16 × 16</text>
+  <rect x="486" y="225" width="72" height="62" rx="8" fill="#edf4ff" stroke="#b7d0f0" stroke-width="1.5"/>
+  <text x="522" y="250" text-anchor="middle" font-size="17" fill="#2057a2" font-weight="700">Block 4</text>
+  <text x="522" y="273" text-anchor="middle" font-size="17" fill="#465f77">s = 2</text>
+  <path d="M452 256 H483" fill="none" stroke="#142c47" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <path d="M522 289 V314" fill="none" stroke="#007460" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#green)"/>
+  <rect x="486" y="317" width="72" height="40" rx="8" fill="#007460" stroke="#007460" stroke-width="1.5"/>
+  <text x="522" y="343" text-anchor="middle" font-size="18" fill="white" font-weight="700">Exit 4</text>
+  <rect x="580" y="225" width="72" height="62" rx="8" fill="#edf4ff" stroke="#b7d0f0" stroke-width="1.5"/>
+  <text x="616" y="250" text-anchor="middle" font-size="17" fill="#2057a2" font-weight="700">Block 5</text>
+  <text x="616" y="273" text-anchor="middle" font-size="17" fill="#465f77">s = 1</text>
+  <path d="M559 256 H577" fill="none" stroke="#142c47" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <path d="M616 289 V314" fill="none" stroke="#007460" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#green)"/>
+  <rect x="580" y="317" width="72" height="40" rx="8" fill="#007460" stroke="#007460" stroke-width="1.5"/>
+  <text x="616" y="343" text-anchor="middle" font-size="18" fill="white" font-weight="700">Exit 5</text>
+  <rect x="674" y="225" width="72" height="62" rx="8" fill="#edf4ff" stroke="#b7d0f0" stroke-width="1.5"/>
+  <text x="710" y="250" text-anchor="middle" font-size="17" fill="#2057a2" font-weight="700">Block 6</text>
+  <text x="710" y="273" text-anchor="middle" font-size="17" fill="#465f77">s = 1</text>
+  <path d="M653 256 H671" fill="none" stroke="#142c47" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <path d="M710 289 V314" fill="none" stroke="#007460" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#green)"/>
+  <rect x="674" y="317" width="72" height="40" rx="8" fill="#007460" stroke="#007460" stroke-width="1.5"/>
+  <text x="710" y="343" text-anchor="middle" font-size="18" fill="white" font-weight="700">Exit 6</text>
+  <rect x="770" y="111" width="282" height="264" rx="13" fill="#f8fafc" stroke="#d6e0e9" stroke-width="1.5"/>
+  <rect x="827" y="140" width="26" height="26" rx="3" fill="#b9d8ff" stroke="#2057a2" stroke-width="1.5"/>
+  <rect x="821" y="144" width="26" height="26" rx="3" fill="#b9d8ff" stroke="#2057a2" stroke-width="1.5"/>
+  <rect x="815" y="148" width="26" height="26" rx="3" fill="#b9d8ff" stroke="#2057a2" stroke-width="1.5"/>
+  <rect x="809" y="152" width="26" height="26" rx="3" fill="#b9d8ff" stroke="#2057a2" stroke-width="1.5"/>
+  <rect x="803" y="156" width="26" height="26" rx="3" fill="#b9d8ff" stroke="#2057a2" stroke-width="1.5"/>
+  <rect x="797" y="160" width="26" height="26" rx="3" fill="#e4f0ff" stroke="#2057a2" stroke-width="1.5"/>
+  <path d="M803 161v24 M798 166h24" stroke="#92b9e8" fill="none"/>
+  <path d="M810 161v24 M798 173h24" stroke="#92b9e8" fill="none"/>
+  <path d="M816 161v24 M798 179h24" stroke="#92b9e8" fill="none"/>
+  <text x="945" y="151" text-anchor="middle" font-size="22" fill="#142c47" font-weight="700">Stage 3</text>
+  <text x="945" y="179" text-anchor="middle" font-size="19" fill="#465f77">64 × 8 × 8</text>
+  <rect x="781" y="225" width="72" height="62" rx="8" fill="#edf4ff" stroke="#b7d0f0" stroke-width="1.5"/>
+  <text x="817" y="250" text-anchor="middle" font-size="17" fill="#2057a2" font-weight="700">Block 7</text>
+  <text x="817" y="273" text-anchor="middle" font-size="17" fill="#465f77">s = 2</text>
+  <path d="M747 256 H778" fill="none" stroke="#142c47" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <path d="M817 289 V314" fill="none" stroke="#007460" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#green)"/>
+  <rect x="781" y="317" width="72" height="40" rx="8" fill="#007460" stroke="#007460" stroke-width="1.5"/>
+  <text x="817" y="343" text-anchor="middle" font-size="18" fill="white" font-weight="700">Exit 7</text>
+  <rect x="875" y="225" width="72" height="62" rx="8" fill="#edf4ff" stroke="#b7d0f0" stroke-width="1.5"/>
+  <text x="911" y="250" text-anchor="middle" font-size="17" fill="#2057a2" font-weight="700">Block 8</text>
+  <text x="911" y="273" text-anchor="middle" font-size="17" fill="#465f77">s = 1</text>
+  <path d="M854 256 H872" fill="none" stroke="#142c47" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <path d="M911 289 V314" fill="none" stroke="#007460" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#green)"/>
+  <rect x="875" y="317" width="72" height="40" rx="8" fill="#007460" stroke="#007460" stroke-width="1.5"/>
+  <text x="911" y="343" text-anchor="middle" font-size="18" fill="white" font-weight="700">Exit 8</text>
+  <rect x="969" y="225" width="72" height="62" rx="8" fill="#edf4ff" stroke="#b7d0f0" stroke-width="1.5"/>
+  <text x="1005" y="250" text-anchor="middle" font-size="17" fill="#2057a2" font-weight="700">Block 9</text>
+  <text x="1005" y="273" text-anchor="middle" font-size="17" fill="#465f77">s = 1</text>
+  <path d="M948 256 H966" fill="none" stroke="#142c47" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+  <path d="M1005 289 V314" fill="none" stroke="#a5540a" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#gold)"/>
+  <rect x="969" y="317" width="72" height="40" rx="8" fill="#a5540a" stroke="#a5540a" stroke-width="1.5"/>
+  <text x="1005" y="343" text-anchor="middle" font-size="18" fill="white" font-weight="700">Exit 9</text>
+  <text x="539" y="404" text-anchor="middle" font-size="17" fill="#465f77">s is the stride of the first convolution. Blocks 4 and 7 halve the spatial dimensions and double the channels.</text>
+  <rect x="26" y="431" width="704" height="207" rx="13" fill="#e7f7f1" stroke="#97d8c6" stroke-width="1.5"/>
+  <text x="45" y="464" text-anchor="start" font-size="22" fill="#007460" font-weight="700">Exits 1–8</text>
+  <text x="152" y="464" text-anchor="start" font-size="21" fill="#142c47" font-weight="700">Pooled heads</text>
+  <text x="709" y="463" text-anchor="end" font-size="17" fill="#007460">Pooling kernels by stage  ·  8, 4, 2</text>
+  <rect x="46" y="486" width="116" height="43" rx="7" fill="white" stroke="#97d8c6" stroke-width="1.5"/>
+  <text x="104" y="514" text-anchor="middle" font-size="18" fill="#142c47" font-weight="700">Max pool</text>
+  <rect x="46" y="541" width="116" height="43" rx="7" fill="white" stroke="#97d8c6" stroke-width="1.5"/>
+  <text x="104" y="569" text-anchor="middle" font-size="18" fill="#142c47" font-weight="700">Avg pool</text>
+  <path d="M164 507 H181 V519 H198" fill="none" stroke="#007460" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#green)"/>
+  <path d="M164 562 H181 V551 H198" fill="none" stroke="#007460" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#green)"/>
+  <rect x="201" y="486" width="206" height="98" rx="8" fill="white" stroke="#97d8c6" stroke-width="1.5"/>
+  <text x="304" y="513" text-anchor="middle" font-size="18" fill="#007460" font-weight="700">Weighted sum</text>
+  <text x="304" y="542" text-anchor="middle" font-size="18" fill="#142c47">α max + (1 − α) avg</text>
+  <text x="304" y="568" text-anchor="middle" font-size="17" fill="#465f77">4 × 4 per channel</text>
+  <path d="M409 535 H435" fill="none" stroke="#007460" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#green)"/>
+  <rect x="438" y="498" width="110" height="74" rx="8" fill="white" stroke="#97d8c6" stroke-width="1.5"/>
+  <text x="493" y="528" text-anchor="middle" font-size="18" fill="#142c47" font-weight="700">Flatten</text>
+  <text x="493" y="553" text-anchor="middle" font-size="17" fill="#465f77">D features</text>
+  <path d="M550 535 H577" fill="none" stroke="#007460" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#green)"/>
+  <rect x="580" y="498" width="128" height="74" rx="8" fill="white" stroke="#97d8c6" stroke-width="1.5"/>
+  <text x="644" y="528" text-anchor="middle" font-size="18" fill="#142c47" font-weight="700">Linear</text>
+  <text x="644" y="553" text-anchor="middle" font-size="18" fill="#465f77">D → C</text>
+  <text x="45" y="616" text-anchor="start" font-size="18" fill="#142c47">Each head learns its own α. D is 256, 512 or 1024, depending on the stage.</text>
+  <rect x="747" y="431" width="306" height="207" rx="13" fill="#fff3dd" stroke="#ecc68b" stroke-width="1.5"/>
+  <text x="900" y="464" text-anchor="middle" font-size="22" fill="#a5540a" font-weight="700">Exit 9</text>
+  <rect x="767" y="486" width="266" height="52" rx="8" fill="white" stroke="#ecc68b" stroke-width="1.5"/>
+  <text x="900" y="509" text-anchor="middle" font-size="18" fill="#142c47" font-weight="700">Global average pool</text>
+  <text x="900" y="530" text-anchor="middle" font-size="17" fill="#465f77">64 × 8 × 8 → 64</text>
+  <path d="M900 540 V560" fill="none" stroke="#a5540a" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#gold)"/>
+  <rect x="767" y="563" width="266" height="55" rx="8" fill="white" stroke="#ecc68b" stroke-width="1.5"/>
+  <text x="900" y="597" text-anchor="middle" font-size="19" fill="#142c47" font-weight="700">Linear    64 → C</text>
+  <text x="29" y="678" text-anchor="start" font-size="20" fill="#142c47" font-weight="700">Network output</text>
+  <text x="206" y="678" text-anchor="start" font-size="18" fill="#465f77">Stack the nine sets of logits into (B, 9, C). B is the batch size and C is 10 or 100.</text>
+  <text x="29" y="718" text-anchor="start" font-size="20" fill="#142c47" font-weight="700">Exit score</text>
+  <text x="206" y="718" text-anchor="start" font-size="18" fill="#465f77">Scores use logits. Each head also computes a D → 1 confidence output, then discards it.</text>
+  <text x="29" y="758" text-anchor="start" font-size="20" fill="#142c47" font-weight="700">Exit simulation</text>
+  <text x="206" y="758" text-anchor="start" font-size="18" fill="#465f77">Take the first exit whose score exceeds the threshold. Otherwise use exit 9.</text>
+</svg>
