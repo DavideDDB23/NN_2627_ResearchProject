@@ -113,16 +113,13 @@ This overwrites the tables and plots. GPU nondeterminism, device differences and
 - `docs/` holds plots and diagrams.
 - `data/` and `outputs/` hold local datasets, checkpoints and predictions.
 
-<!--
-## Sources
+## References
 
-In [fys.py](src/eesavings/fys.py) I kept the softmax and WSR calculations from the [Fast yet Safe code](https://github.com/metodj/RC-EENN/tree/3db9a52dfbbe8edb5d9b787b6f0712d4e580b9f4). I use the [fixed-sequence argument](https://people.eecs.berkeley.edu/~angelopoulos/publications/downloads/ltt.pdf) for my finite grid. My [model](src/eesavings/models.py) uses [Idelbayev’s residual block](https://github.com/akamaster/pytorch_resnet_cifar10), [Pomponi et al.’s layer names](https://github.com/jaryP/ConfidenceBranchNetwok) and [SDN-style heads](https://proceedings.mlr.press/v97/kaya19a.html).
+The main reference for this project is [Fast yet Safe](https://github.com/metodj/RC-EENN) by Jazbec et al. I reused their softmax and UCB-WSR implementations for label-free risk control.
 
-I used joint, disjoint and mixed training from [Kubaty et al.](https://proceedings.mlr.press/v267/kubaty25a.html). My self-distillation variant draws on [Zhang et al.](https://openaccess.thecvf.com/content_ICCV_2019/papers/Zhang_Be_Your_Own_Teacher_Improve_the_Performance_of_Convolutional_Neural_ICCV_2019_paper.pdf) and [Phuong & Lampert](https://openaccess.thecvf.com/content_ICCV_2019/papers/Phuong_Distillation-Based_Training_for_Multi-Exit_Architectures_ICCV_2019_paper.pdf).
+For the ResNet-20 backbone, I adapted the residual blocks, option A shortcuts and He initialization from [Idelbayev’s implementation](https://github.com/akamaster/pytorch_resnet_cifar10/blob/master/resnet.py).
 
-My controller draws on selective verification by [Kiyani et al.](https://arxiv.org/abs/2602.17633) and inverse-probability weighting by [Gibbs et al.](https://arxiv.org/abs/2610.31662). I fitted [vector scaling](https://proceedings.mlr.press/v70/guo17a.html) to the probabilities from exit 9.
-
--->
+I based the joint, disjoint and mixed training strategies on [Kubaty et al.](https://proceedings.mlr.press/v267/kubaty25a.html) and added a variant with self-distillation.
 
 ## My contribution and use of AI
 
