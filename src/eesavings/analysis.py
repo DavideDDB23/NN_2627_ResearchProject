@@ -55,7 +55,7 @@ def macs_of(dataset):
 
 
 def fractions_of(dataset):
-    """Divide il costo di ogni exit per quello della rete plain. Restituisce le frazioni di risparmio per ciascun exit."""
+    """Restituisce il costo di ciascun exit come frazione dei MAC della rete plain."""
     costs, full_cost = macs_of(dataset)
     return costs / full_cost
 
