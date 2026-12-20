@@ -24,13 +24,13 @@ I calibrate and adapt without target labels. For each offline calibration I fix 
 I trained 12 networks per dataset using three seeds for each of four regimes (joint, disjoint, mixed and joint with self-distillation). I tested 15 corruptions on CIFAR-10-C and CIFAR-100-C. I also tested natural shift on CIFAR-10.1.
 
 - **Offline**, I compared five exit rules on the same saved logits and five splits at severities 3 and 5. The Pomponi variant also uses features that I recompute from the checkpoints. Each split reserves 4,000 images for adaptation, 3,000 for calibration and 3,000 for evaluation. I either kept the clean λ or recalibrated it for each corruption and severity. For max softmax I also adapted the heads before recalibration on three splits.
-- **Online**, I compared a controller that updates λ with two variants. One learns a scale and bias (transformations maps) for each logit after the shift. The other uses a static cost-aware score learned on clean validation data.
+- **Online**, I compared a controller that updates λ with two variants. One learns logit maps after the shift by fitting a scale and a bias for each class at each head. The other uses a static cost-aware score learned on clean validation data.
 - **Costs** include the backbone up to the chosen exit and every visited head. Offline inference savings exclude calibration and fitting. For offline payback and online net savings I also count the main operations of adaptation and the extra steps to exit 9 for adaptation or audits.
 
 ### Implementation checks
 
 - My MAC counter matches a layer-by-layer calculation for the plain network and all nine exits.
-- Exit 9 of my disjoint models reaches 91.27% on CIFAR-10, close to the 91.25% in [He et al. 2016](https://arxiv.org/abs/1512.03385). On CIFAR-100 I get 65.90%. [Tian et al. 2020](https://arxiv.org/abs/1910.10699) report 69.06% with [projection shortcuts](https://github.com/HobbitLong/RepDistiller/blob/master/models/resnet.py#L137-L144) and a longer training schedule.
+- Exit 9 of my disjoint models reaches 91.27% on CIFAR-10, close to the 91.25% in [He et al. 2016](https://arxiv.org/abs/1512.03385). On CIFAR-100 I get 65.90% after training on 45,000 images. [Tian et al. 2020](https://arxiv.org/abs/1910.10699) report 69.06% with [projection shortcuts](https://github.com/HobbitLong/RepDistiller/blob/master/models/resnet.py#L137-L144), a longer schedule and [all 50,000 training images](https://github.com/HobbitLong/RepDistiller/blob/master/dataset/cifar100.py#L60-L80).
 - On the authors’ ImageNet logits for MSDNet, my code and [their code](https://github.com/metodj/RC-EENN/tree/3db9a52dfbbe8edb5d9b787b6f0712d4e580b9f4) select the same exits on their grid. I measured the reduction in mean exit index. My results are within 1.5 percentage points of the four MSDNet UCB entries for prediction consistency in [Jazbec et al. 2024, Table 2a and 2c](https://arxiv.org/pdf/2405.20915#page=23).
 
 ### Architecture
@@ -81,7 +81,9 @@ I normalized the entropy criterion of [Teerapittayanon et al. 2016](https://arxi
 
 For agreement I trained a logistic regression per head on clean validation data. I used the prediction history to estimate agreement with exit 9. The target follows [Schuster et al. 2021](https://arxiv.org/abs/2104.08803) and [Schuster et al. 2022](https://arxiv.org/abs/2207.07061).
 
-I adapted the confidence loss of [Pomponi et al. 2022](https://doi.org/10.3390/e24010001). I trained only the confidence layers on frozen features and labeled training data, without sampling or dropout. In their training only the confidence loss updates the confidences, because the dropout mask is applied without gradients. In my variant both losses update them. I used the binary score with the same strict threshold at every head. These results apply only to my post-hoc variant.
+I adapted the confidence loss of [Pomponi et al. 2022](https://doi.org/10.3390/e24010001). Their [branches](https://github.com/jaryP/ConfidenceBranchNetwok/blob/405d27388a0649ebd434e25c76997fe82f7d7bcb/utils.py#L293-L321) learn shared convolutional features for classification and confidence. With dropout enabled, their [training code](https://github.com/jaryP/ConfidenceBranchNetwok/blob/405d27388a0649ebd434e25c76997fe82f7d7bcb/base/trainer.py#L546-L568) blocks the classification gradient through the confidence weights.
+
+I fitted one linear confidence layer per head on frozen features from labeled training data. I omitted sampling and dropout. Both the binary cross-entropy and the classification loss on weighted logits update these layers. I used the binary score with the same strict threshold at every head. These results apply only to my post-hoc variant.
 
 At severity 3, all five rules save fewer MACs after recalibration than on clean data. Entropy and agreement retain at most 0.8 percentage points more than max softmax. With patience on CIFAR-10, only 44% of the drop is present at fixed λ.
 
@@ -105,16 +107,18 @@ I timed the plain network and all five rules on an Apple M5 CPU. Each rule stopp
 
 For each dataset I fixed 100 random evaluation indices from split 0 across networks, methods and domains. I used the clean UCB-WSR threshold on clean data and recalibrated it for each corruption at severity 3.
 
-I timed the forward pass from a prepared tensor, including the visited heads, scoring and exit decisions. After five warmup passes per method and domain I interleaved methods in a fixed order and kept the median of three timings per image. I compared mean times with the plain network on the same inputs. I computed MAC savings from the recorded exits.
+I put clean and corrupted inputs in the same contiguous NCHW layout before warmup. I timed the forward pass from the prepared tensor, including the visited heads, scoring and exit decisions. After five warmup passes per method and domain I interleaved methods in a fixed order and kept the median of three timings per image. I compared mean times with the plain network on the same inputs. I computed MAC savings from the recorded exits.
 
 | Max softmax | Time saved | MACs saved |
 |---|---:|---:|
-| CIFAR-10 clean | 30% | 52% |
-| CIFAR-10 severity 3 | 10% | 30% |
-| CIFAR-100 clean | −14% | 21% |
-| CIFAR-100 severity 3 | −11% | 10% |
+| CIFAR-10 clean | 30.0% | 52.3% |
+| CIFAR-10 severity 3 | 1.1% | 29.7% |
+| CIFAR-100 clean | −12.7% | 21.1% |
+| CIFAR-100 severity 3 | −26.0% | 10.4% |
 
-I pooled clean and shifted inputs on which max softmax reached exit 9. On those inputs the full path took 18% longer than plain inference on CIFAR-10 and 23% longer on CIFAR-100. I did not time individual components separately.
+Negative time savings mean slower inference than the plain network. I measured a 1.1% time saving on CIFAR-10 at severity 3 in this run. I did not establish whether such a small gain is repeatable.
+
+I checked all 192,000 exit choices across the five rules against the simulator. They matched. I pooled clean and shifted inputs on which max softmax reached exit 9. On those inputs the full path took 34.8% longer than plain inference on CIFAR-10 and 39.7% longer on CIFAR-100. I did not time individual components separately.
 
 ## Figures
 
@@ -127,8 +131,8 @@ I pooled clean and shifted inputs on which max softmax reached exit 9. On those 
 I measured the fraction of clean MAC savings retained on CIFAR-C with label-free consistency control. I compared the clean threshold with a threshold recalibrated for each corruption and severity. I tracked the harmful share and estimated how many additional inputs repay head adaptation. **I did not find this combination in the work I reviewed in December 2026.**
 
 - **Shift.** [Mehra et al. 2022](https://arxiv.org/abs/2212.01562) study multi-exit networks under corruptions without risk control. [Sanjalawe et al. 2026](https://doi.org/10.3390/a19121059) use labeled source calibration data and an unlabeled target window to recalibrate a gate for prediction errors.
-- **Disagreements.** With exit 9 as the reference, E1 and E2 correspond to the negative and positive flips of [Yan et al. 2021](https://arxiv.org/abs/2011.09161). [Balachandran 2026](https://arxiv.org/pdf/2609.17560v2#page=5) describes all three cases conditional on disagreement. [Dong et al. 2026](https://arxiv.org/pdf/2606.30852#page=7) give the accuracy gap identity. Exit 9 accuracy minus early exit accuracy equals E1 − E2. An [anonymous ICLR 2027 submission](https://openreview.net/forum?id=wbXdPogQnU) reports disagreement, corrections and harms for a cascade on corrupted Imagenette at a fixed threshold in its Table 47.
-- **Payback.** [Dong et al. 2026, Table 7](https://arxiv.org/pdf/2606.30852#page=19) estimate how many requests repay training data collection in tokens. I measure the extra MACs of adapting intermediate heads relative to recalibration alone.
+- **Disagreements.** With exit 9 as the reference, E1 and E2 correspond to the negative and positive flips of [Yan et al. 2021](https://arxiv.org/abs/2011.09161). [Balachandran 2026](https://arxiv.org/pdf/2609.17560v2#page=5) describes all three cases conditional on disagreement. [Dong et al. 2026](https://arxiv.org/pdf/2606.30852v3#page=7) give the accuracy gap identity. Exit 9 accuracy minus early exit accuracy equals E1 − E2. An [anonymous ICLR 2027 submission](https://openreview.net/forum?id=wbXdPogQnU) tests random audits under shift. Its Table 47 reports disagreement, corrections and harms for a cascade on corrupted Imagenette at a fixed threshold.
+- **Payback.** [Dong et al. 2026, Table 7](https://arxiv.org/pdf/2606.30852v3#page=19) estimate how many requests repay training data collection in tokens. I measure the extra MACs of adapting intermediate heads relative to recalibration alone.
 - **Online control and latency.** [Dai et al. 2024](https://arxiv.org/abs/2312.05385) use full model feedback to update thresholds. [Yu et al. 2026](https://arxiv.org/abs/2601.22446) replace the early answer on random checks and use inverse propensity weighting to control weighted cumulative risk. [Dehghani et al. 2022](https://arxiv.org/abs/2110.12894) explain why operation counts can be poor predictors of runtime.
 
 ## Limits
@@ -143,7 +147,7 @@ I measured the fraction of clean MAC savings retained on CIFAR-C with label-free
 
 ## Reproduce
 
-Run from the repository root. Both summaries use saved results only.
+Run from the repository root. All summaries use the saved tables in `results/`.
 
 ```bash
 conda create -n eesavings python=3.11
@@ -151,6 +155,19 @@ conda activate eesavings
 pip install -e .
 python scripts/02_offline/summarize_offline.py
 python scripts/03_online/summarize_online.py
+```
+
+To check the alternative rules and CPU timings without rerunning the experiments, use the same environment.
+
+```bash
+PYTHONPATH=scripts/02_offline python - <<'PY'
+import pandas as pd
+import alternative_rules
+import measure_latency
+
+alternative_rules.summarize(pd.read_csv("results/alternative_rules.csv.gz"))
+measure_latency.summarize(pd.read_csv("results/latency.csv.gz"))
+PY
 ```
 
 For a full run, use a fresh checkout. Torchvision downloads CIFAR-10 and CIFAR-100.
@@ -173,7 +190,7 @@ python scripts/03_online/run_online.py
 python scripts/04_figures/make_figures.py
 ```
 
-The alternative rules and latency scripts save their tables in `results/` and intermediate files under `outputs/verifiche_dicembre/`. I run them in this order because the latency script reads the calibrated thresholds and confidence weights.
+I run `alternative_rules.py` first. It saves the calibrated thresholds in `results/alternative_rules.csv.gz` and the confidence weights under `outputs/verifiche_dicembre/alternative_rules/pomponi/`. Then `measure_latency.py` reads both and writes `results/latency.csv.gz`.
 
 A full run overwrites the tables and plots. GPU nondeterminism, device differences and changes in batch order can affect retraining.
 

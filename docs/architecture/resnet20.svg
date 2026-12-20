@@ -149,7 +149,7 @@
   <text x="29" y="678" text-anchor="start" font-size="20" fill="#142c47" font-weight="700">Network output</text>
   <text x="206" y="678" text-anchor="start" font-size="18" fill="#465f77">Stack the nine sets of logits into (B, 9, C). B is the batch size and C is 10 or 100.</text>
   <text x="29" y="718" text-anchor="start" font-size="20" fill="#142c47" font-weight="700">Exit score</text>
-  <text x="206" y="718" text-anchor="start" font-size="18" fill="#465f77">Scores use logits. Each head also computes a D → 1 confidence output, then discards it.</text>
+  <text x="206" y="718" text-anchor="start" font-size="18" fill="#465f77">Four rules use class logits. Only Pomponi post-hoc uses the D → 1 confidence output.</text>
   <text x="29" y="758" text-anchor="start" font-size="20" fill="#142c47" font-weight="700">Exit simulation</text>
   <text x="206" y="758" text-anchor="start" font-size="18" fill="#465f77">Take the first exit whose score exceeds the threshold. Otherwise use exit 9.</text>
 </svg>

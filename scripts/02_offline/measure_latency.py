@@ -154,6 +154,8 @@ def main():
             load_pomponi(model, dataset, regime, seed)
             agreement = agreement_weights(fit_cost_aware(np.load(os.path.join(network_dir, "preds", "val_logits.npy"))))
             for corruption, severity, batch in images[dataset]:
+                # Prima del warmup uso lo stesso layout NCHW contiguo sul clean e su CIFAR-C.
+                batch = batch.contiguous()
                 thresholds = {rule: lambdas[dataset, regime, seed, rule, corruption] for rule in METHODS[1:]}
                 thresholds["plain"] = None
                 for _ in range(WARMUP):
