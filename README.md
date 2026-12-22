@@ -14,6 +14,7 @@ At the same severity, I estimate that offline head adaptation needs about **86,0
 - **UCB-WSR** gives me an upper bound on risk for each threshold λ.
 - **Fixed-sequence testing** ([Angelopoulos et al. 2021](https://arxiv.org/pdf/2110.01052)) checks 201 thresholds from 1 down to 0. I stop at the first failed test and keep the last certified λ. If the first test fails, I use exit 9.
 - **Self-distillation** trains the heads on labels and exit 9’s class probabilities.
+- **Head adaptation** refits the linear layer of each intermediate head to exit 9’s class probabilities on 4,000 shifted images without labels.
 - **Online audits** check random early predictions against exit 9 so I can update λ.
 - **Vector scaling** learns a scale and bias per class and intermediate exit.
 
@@ -57,13 +58,16 @@ I report the fraction of multiply-accumulate operations (MACs) saved against a p
 | Share of the savings drop already present at fixed λ | 65% | 90% |
 | Clean savings retained | 59% | 53% |
 | Harmful share, clean → fixed λ → recalibrated | 62% → 43% → 45% | 31% → 18% → 20% |
+| Savings gained by head adaptation over recalibration | +4.5 points | +1.9 points |
 | Extra inputs to repay head adaptation | ≈86,000 | ≈1.6 million |
 
 To measure the share of the drop at fixed λ, I divide the drop from clean to fixed λ by the drop from clean to recalibrated λ. At fixed λ, mean disagreement exceeds 5% on both datasets.
 
 I split disagreements into three cases. Only the early exit is wrong in E1. Only exit 9 is wrong in E2. Both are wrong and predict different classes in E3. Risk is E1 + E2 + E3. The **harmful share** is mean E1 divided by mean risk. With max softmax it falls at fixed λ and rises slightly after recalibration.
 
-I estimate payback on three matched splits by dividing the mean extra cost of head adaptation by the mean gain per input over recalibration alone. This assumes the gain lasts.
+I measured head adaptation on three matched splits. At severity 3 it recovers 21% of the savings drop on CIFAR-10 and 18% on CIFAR-100. I estimate payback by dividing its mean extra cost by the mean gain per input over recalibration alone. This assumes the gain lasts.
+
+On CIFAR-10.1 I retain 73% of clean savings. I calibrate on 1,000 images per fold here, so this share is not directly comparable with the table. Mean disagreement at the clean threshold is 6.6%, and logit maps add no savings on average.
 
 ### Alternative exit rules and bounds
 
@@ -132,7 +136,7 @@ I measured the fraction of clean MAC savings retained on CIFAR-C with label-free
 
 - **Shift.** [Mehra et al. 2022](https://arxiv.org/abs/2212.01562) study multi-exit networks under corruptions without risk control. [Sanjalawe et al. 2026](https://doi.org/10.3390/a19121059) use labeled source calibration data and an unlabeled target window to recalibrate a gate for prediction errors.
 - **Disagreements.** With exit 9 as the reference, E1 and E2 correspond to the negative and positive flips of [Yan et al. 2021](https://arxiv.org/abs/2011.09161). [Balachandran 2026](https://arxiv.org/pdf/2609.17560v2#page=5) describes all three cases conditional on disagreement. [Dong et al. 2026](https://arxiv.org/pdf/2606.30852v3#page=7) give the accuracy gap identity. Exit 9 accuracy minus early exit accuracy equals E1 − E2. An [anonymous ICLR 2027 submission](https://openreview.net/forum?id=wbXdPogQnU) tests random audits under shift. Its Table 47 reports disagreement, corrections and harms for a cascade on corrupted Imagenette at a fixed threshold.
-- **Payback.** [Dong et al. 2026, Table 7](https://arxiv.org/pdf/2606.30852v3#page=19) estimate how many requests repay training data collection in tokens. I measure the extra MACs of adapting intermediate heads relative to recalibration alone.
+- **Adaptation and payback.** [Jia et al. 2024](https://doi.org/10.52202/079017-1371) adapt early-exit ensembles at test time without labels on CIFAR-10-C and CIFAR-100-C. [Bajpai and Hanawal 2024](https://arxiv.org/abs/2410.04424) adapt early-exit language models to a new domain without target labels. [Dong et al. 2026, Table 7](https://arxiv.org/pdf/2606.30852v3#page=19) estimate how many requests repay training data collection in tokens. I measure the extra MACs of adapting intermediate heads relative to recalibration alone.
 - **Online control and latency.** [Dai et al. 2024](https://arxiv.org/abs/2312.05385) use full model feedback to update thresholds. [Yu et al. 2026](https://arxiv.org/abs/2601.22446) replace the early answer on random checks and use inverse propensity weighting to control weighted cumulative risk. [Dehghani et al. 2022](https://arxiv.org/abs/2110.12894) explain why operation counts can be poor predictors of runtime.
 
 ## Limits
@@ -204,7 +208,7 @@ A full run overwrites the tables and plots. GPU nondeterminism, device differenc
 
 ## Implementation sources
 
-I adapted the [residual block by Idelbayev](https://github.com/akamaster/pytorch_resnet_cifar10) and used layer names from [Pomponi et al. 2022](https://github.com/jaryP/ConfidenceBranchNetwok) and heads inspired by [Kaya et al. 2019](https://proceedings.mlr.press/v97/kaya19a.html). My [risk control code](src/eesavings/fys.py) follows the softmax and WSR calculations in Fast yet Safe.
+I adapted the [residual block and He initialization by Idelbayev](https://github.com/akamaster/pytorch_resnet_cifar10) and used layer names from [Pomponi et al. 2022](https://github.com/jaryP/ConfidenceBranchNetwok) and heads inspired by [Kaya et al. 2019](https://proceedings.mlr.press/v97/kaya19a.html). I reused the softmax and UCB-WSR functions from the [Fast yet Safe code](https://github.com/metodj/RC-EENN) in my [risk control code](src/eesavings/fys.py).
 
 I used joint, disjoint and mixed training from [Kubaty et al. 2025](https://proceedings.mlr.press/v267/kubaty25a.html). My self-distillation variant draws on [Zhang et al. 2019](https://openaccess.thecvf.com/content_ICCV_2019/papers/Zhang_Be_Your_Own_Teacher_Improve_the_Performance_of_Convolutional_Neural_ICCV_2019_paper.pdf) and [Phuong and Lampert 2019](https://openaccess.thecvf.com/content_ICCV_2019/papers/Phuong_Distillation-Based_Training_for_Multi-Exit_Architectures_ICCV_2019_paper.pdf).
 
@@ -215,3 +219,5 @@ My controller draws on selective verification by [Kiyani et al. 2026](https://ar
 I was responsible for the scientific reasoning behind this project. I formulated the research question, chose the methods and designed the experiments. I decided how to evaluate the results, interpreted them and drew the conclusions.
 
 Throughout every stage of the project, I worked with AI assistants to brainstorm and evaluate candidate methods or implementations that I did not know. I asked them to explain those methods so that I could understand them and decide whether and how to apply them. I relied most heavily on AI for software development. AI assistants played a central role in implementing, debugging and reviewing the code. I also used them to clarify technical concepts, draft code comments, prepare the figures, summaries and architecture diagrams.
+
+I checked their output against the cited papers and reference code. For the MACs, the accuracy and the selected exits I used the independent comparisons listed under [Implementation checks](#implementation-checks). I compared the reported results with the tables in `results/` and the timed exits with the simulator.
