@@ -30,8 +30,10 @@ I trained 12 networks per dataset using three seeds for each of four regimes (jo
 
 ### Implementation checks
 
+The scripts for these checks are not in this repository.
+
 - My MAC counter matches a layer-by-layer calculation for the plain network and all nine exits.
-- Exit 9 of my disjoint models reaches 91.27% on CIFAR-10, close to the 91.25% in [He et al. 2016](https://arxiv.org/abs/1512.03385). On CIFAR-100 I get 65.90% after training on 45,000 images. [Tian et al. 2020](https://arxiv.org/abs/1910.10699) report 69.06% with [projection shortcuts](https://github.com/HobbitLong/RepDistiller/blob/master/models/resnet.py#L137-L144), a longer schedule and [all 50,000 training images](https://github.com/HobbitLong/RepDistiller/blob/master/dataset/cifar100.py#L60-L80).
+- On all 10,000 test images, exit 9 of my disjoint models reaches 91.27% on CIFAR-10, close to the 91.25% in [He et al. 2016](https://arxiv.org/abs/1512.03385). On CIFAR-100 I get 65.90% after training on 45,000 images. [Tian et al. 2020](https://arxiv.org/abs/1910.10699) report 69.06% with [projection shortcuts](https://github.com/HobbitLong/RepDistiller/blob/master/models/resnet.py#L137-L144), a longer schedule and [all 50,000 training images](https://github.com/HobbitLong/RepDistiller/blob/master/dataset/cifar100.py#L60-L80).
 - On the authors’ ImageNet logits for MSDNet, my code and [their code](https://github.com/metodj/RC-EENN/tree/3db9a52dfbbe8edb5d9b787b6f0712d4e580b9f4) select the same exits on their grid. I measured the reduction in mean exit index. My results are within 1.5 percentage points of the four MSDNet UCB entries for prediction consistency in [Jazbec et al. 2024, Table 2a and 2c](https://arxiv.org/pdf/2405.20915#page=23).
 
 ### Architecture
@@ -61,13 +63,13 @@ I report the fraction of multiply-accumulate operations (MACs) saved against a p
 | Savings gained by head adaptation over recalibration | +4.5 points | +1.9 points |
 | Extra inputs to repay head adaptation | ≈86,000 | ≈1.6 million |
 
-To measure the share of the drop at fixed λ, I divide the drop from clean to fixed λ by the drop from clean to recalibrated λ. At fixed λ, mean disagreement exceeds 5% on both datasets.
+To measure the share of the drop at fixed λ, I divide the drop from clean to fixed λ by the drop from clean to recalibrated λ. At fixed λ, mean disagreement exceeds 5% on both datasets. The 95% bootstrap intervals for retention go from 52% to 67% on CIFAR-10 and from 44% to 62% on CIFAR-100.
 
-I split disagreements into three cases. Only the early exit is wrong in E1. Only exit 9 is wrong in E2. Both are wrong and predict different classes in E3. Risk is E1 + E2 + E3. The **harmful share** is mean E1 divided by mean risk. With max softmax it falls at fixed λ and rises slightly after recalibration.
+I split disagreements into three cases. Only the early exit is wrong in E1. Only exit 9 is wrong in E2. Both are wrong and predict different classes in E3. Risk is E1 + E2 + E3. The **harmful share** is mean E1 divided by mean risk. With max softmax it falls at fixed λ and rises slightly after recalibration. On CIFAR-10 E1 itself still grows at fixed λ, from 2.7% to 3.7% of inputs.
 
-I measured head adaptation on three matched splits. At severity 3 it recovers 21% of the savings drop on CIFAR-10 and 18% on CIFAR-100. I estimate payback by dividing its mean extra cost by the mean gain per input over recalibration alone. This assumes the gain lasts.
+I measured head adaptation on three matched splits. At severity 3 it recovers 21% of the savings drop on CIFAR-10 and 18% on CIFAR-100. My notes set success at recovering a quarter of the drop in at least half of the cases. At severities 3 to 5 only 2 of 24 networks reach it. I estimate payback by dividing its mean extra cost, including the fits for five L2 values per head, by the mean gain per input over recalibration alone. This assumes the gain lasts.
 
-On CIFAR-10.1 I retain 73% of clean savings. I calibrate on 1,000 images per fold here, so this share is not directly comparable with the table. Mean disagreement at the clean threshold is 6.6%, and logit maps add no savings on average.
+On CIFAR-10.1 I retain 73% of clean savings. I calibrate on 1,000 images per fold here, so this share is not directly comparable with the table. With a threshold calibrated on 5,000 clean images, mean disagreement is 6.6%. Logit maps add no savings on average, even when I choose the threshold on the evaluation images.
 
 ### Alternative exit rules and bounds
 
@@ -101,7 +103,7 @@ Replacing UCB-WSR with the exact Clopper–Pearson bound changes clean savings b
 | Maps over 30,000 shifted inputs, severity 3 | +0.03 | +0.23 |
 | Maps over 30,000 shifted inputs, severity 5 | +1.70 | +1.20 |
 
-I compared each variant with the controller on the same streams. For each dataset and severity I averaged ten repetitions per network and corruption pair (180 pairs). For maps, both 95% bootstrap intervals for the difference in net savings include zero at severity 3 and stay above zero at severity 5. The intervals at severity 3 do not establish equivalence.
+I compared each variant with the controller on the same streams. For each dataset and severity I averaged ten repetitions per network and corruption pair (180 pairs). For maps, both 95% bootstrap intervals for the difference in net savings include zero at severity 3 and stay above zero at severity 5. The intervals at severity 3 do not establish equivalence. Over 30,000 shifted inputs the static score still saves 1.6 points more than the controller on CIFAR-100 at both severities. On CIFAR-10 both intervals include zero. On CIFAR-100 at severity 3 it also saves 1.35 points more than the maps.
 
 Over all 30,000 shifted inputs at severity 3, mean disagreement is 5.5% for maps and 5.6% for the controller on CIFAR-10. It is 4.8% and 5.0% on CIFAR-100. In the last 10,000 inputs on CIFAR-100 the order reverses.
 
@@ -134,7 +136,7 @@ I checked all 192,000 exit choices across the five rules against the simulator. 
 
 I measured the fraction of clean MAC savings retained on CIFAR-C with label-free consistency control. I compared the clean threshold with a threshold recalibrated for each corruption and severity. I tracked the harmful share and estimated how many additional inputs repay head adaptation. **I did not find this combination in the work I reviewed in December 2026.**
 
-- **Shift.** [Mehra et al. 2022](https://arxiv.org/abs/2212.01562) study multi-exit networks under corruptions without risk control. [Sanjalawe et al. 2026](https://doi.org/10.3390/a19121059) use labeled source calibration data and an unlabeled target window to recalibrate a gate for prediction errors.
+- **Shift.** [Mehra et al. 2022](https://arxiv.org/abs/2212.01562) study multi-exit networks under corruptions without risk control. [Khazem 2026](https://arxiv.org/abs/2602.03043) calibrates exits with conformal risk control and labels, then reports corruption error but no savings on CIFAR-10-C at severity 3. [Dong et al. 2026, Section 5.6](https://arxiv.org/html/2606.30852v3#S5.SS6) compare unchanged and recalibrated policies when reasoning models change task, with labels and token costs. [Sanjalawe et al. 2026](https://doi.org/10.3390/a19121059) use labeled source calibration data and an unlabeled target window to recalibrate a gate for prediction errors. On image captioning, [Bajpai and Hanawal 2025, Table 5](https://arxiv.org/html/2509.23666v1#S5.T5) report that the speedup of Fast yet Safe, listed as EERS, grows from 1.47× to 1.68× with Gaussian noise. For that corruption my savings at fixed λ also grow from severity 2 to 5 but stay below clean savings.
 - **Disagreements.** With exit 9 as the reference, E1 and E2 correspond to the negative and positive flips of [Yan et al. 2021](https://arxiv.org/abs/2011.09161). [Balachandran 2026](https://arxiv.org/pdf/2609.17560v2#page=5) describes all three cases conditional on disagreement. [Dong et al. 2026](https://arxiv.org/pdf/2606.30852v3#page=7) give the accuracy gap identity. Exit 9 accuracy minus early exit accuracy equals E1 − E2. An [anonymous ICLR 2027 submission](https://openreview.net/forum?id=wbXdPogQnU) tests random audits under shift. Its Table 47 reports disagreement, corrections and harms for a cascade on corrupted Imagenette at a fixed threshold.
 - **Adaptation and payback.** [Jia et al. 2024](https://doi.org/10.52202/079017-1371) adapt early-exit ensembles at test time without labels on CIFAR-10-C and CIFAR-100-C. [Bajpai and Hanawal 2024](https://arxiv.org/abs/2410.04424) adapt early-exit language models to a new domain without target labels. [Dong et al. 2026, Table 7](https://arxiv.org/pdf/2606.30852v3#page=19) estimate how many requests repay training data collection in tokens. I measure the extra MACs of adapting intermediate heads relative to recalibration alone.
 - **Online control and latency.** [Dai et al. 2024](https://arxiv.org/abs/2312.05385) use full model feedback to update thresholds. [Yu et al. 2026](https://arxiv.org/abs/2601.22446) replace the early answer on random checks and use inverse propensity weighting to control weighted cumulative risk. [Dehghani et al. 2022](https://arxiv.org/abs/2110.12894) explain why operation counts can be poor predictors of runtime.
@@ -142,6 +144,7 @@ I measured the fraction of clean MAC savings retained on CIFAR-C with label-free
 ## Limits
 
 - I tested one architecture, synthetic shifts and one small natural shift. I found no published numbers under the same protocol for retained savings, the drop at fixed λ, harmful share or adaptation payback.
+- My averages mix four training regimes. Joint with self-distillation saves 58.4% and 29.4% of clean MACs, but its exit 9 reaches 87.40% and 62.05% accuracy. Disjoint saves 38.2% and 15.2% with 91.27% and 65.90%. I measured these accuracies on all 10,000 test images. My ε limits disagreement with exit 9 of the same model, so it does not bound the accuracy lost against a plain network.
 - I compared exit rules and bounds within my implementation. For head adaptation my baseline was recalibration alone. Online I compared variants of my own controller. I did not benchmark other published adaptation or online methods.
 - The MAC estimates exclude scoring operations outside the heads, map inference, holdout checks and optimizer overhead. Every visited head computes its confidence layer, even when the rule ignores it.
 - Latency is specific to one machine, runtime, split and sample. Published timings use different setups.
@@ -218,6 +221,6 @@ My controller draws on selective verification by [Kiyani et al. 2026](https://ar
 
 I was responsible for the scientific reasoning behind this project. I formulated the research question, chose the methods and designed the experiments. I decided how to evaluate the results, interpreted them and drew the conclusions.
 
-Throughout every stage of the project, I worked with AI assistants to brainstorm and evaluate candidate methods or implementations that I did not know. I asked them to explain those methods so that I could understand them and decide whether and how to apply them. I relied most heavily on AI for software development. AI assistants played a central role in implementing, debugging and reviewing the code. I also used them to clarify technical concepts, draft code comments, prepare the figures, summaries and architecture diagrams.
+Throughout every stage of the project, I worked with AI assistants to brainstorm and evaluate candidate methods or implementations that I did not know. I asked them to explain those methods so that I could understand them and decide whether and how to apply them. I relied most heavily on AI for software development. AI assistants played a central role in implementing, debugging and reviewing the code. I also used them to clarify technical concepts, draft code comments, prepare the figures, summaries and architecture diagrams. In December they also searched for related work, proposed comparisons and drafted parts of this README.
 
-I checked their output against the cited papers and reference code. For the MACs, the accuracy and the selected exits I used the independent comparisons listed under [Implementation checks](#implementation-checks). I compared the reported results with the tables in `results/` and the timed exits with the simulator.
+I checked their output against the cited papers and reference code. For the MACs, the accuracy and the selected exits I used the independent comparisons listed under [Implementation checks](#implementation-checks). I compared the reported results with the tables in `results/` and the timed exits with the simulator. The assistants ran most of these checks and I reviewed the results.

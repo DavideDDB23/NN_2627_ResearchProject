@@ -60,6 +60,7 @@ def main():
     print_paired(results, [("controller_maps_oracle", "controller", "post_all"),
                            ("controller_maps_oracle", "controller", "post_last_10k"),
                            ("controller_cost_aware", "controller", "pre"),
+                           ("controller_cost_aware", "controller", "post_all"),
                            ("controller_cost_aware", "controller", "post_last_10k"),
                            ("controller_cost_aware", "controller_maps_oracle", "post_all"),
                            ("controller_cost_aware", "controller_maps_oracle", "post_last_10k")])

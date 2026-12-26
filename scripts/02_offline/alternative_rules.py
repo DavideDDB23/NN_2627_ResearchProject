@@ -24,7 +24,6 @@ from run_offline import N_SPLITS, make_splits, measure
 from summarize_offline import hierarchical_bootstrap
 
 OUT_DIR = "outputs/verifiche_dicembre/alternative_rules"
-RULES = ["max_softmax", "entropy", "patience", "agreement", "pomponi"]
 SEVERITIES = [3, 5]
 # Con costo 0 per le head e 1 per l'exit 9 il moltiplicatore vale 1. Uso solo la probabilità di agreement.
 NO_COST = np.array([0.0] * 8 + [1.0])
@@ -44,11 +43,6 @@ def train_arrays(dataset):
     train = CIFAR[dataset](os.path.join("data", dataset), train=True, download=True)
     indices, _ = train_val_indices()
     return train.data[indices], np.array(train.targets)[indices]
-
-
-def features_of(model, images, dataset, device):
-    """Esegue la rete sulle immagini (N, 32, 32, 3) e restituisce le feature (N, 4352) delle 8 head."""
-    return predict(model, images, dataset, device, return_features=True)[1]
 
 
 def entropy_scores(logits):
@@ -152,25 +146,31 @@ def analyse_run(run):
     np.savez(os.path.join(OUT_DIR, "pomponi", f"{dataset}_{regime}_seed{seed}.npz"),
              weights=np.concatenate(pomponi[0]), biases=pomponi[1])
 
-    def scores_of(rule, logits, features):
-        """Restituisce gli score (N, 8) della regola. Esco alla prima head con score sopra lambda."""
-        if rule == "max_softmax":
-            return conf_measures(logits[:, :8])
-        if rule == "entropy":
-            return entropy_scores(logits)
-        if rule == "patience":
-            return patience_scores(logits)
-        if rule == "agreement":
-            return cost_aware_scores(agreement, logits, NO_COST)
-        return pomponi_scores(features, *pomponi)
-
+    _, test_images, _ = cifar_arrays(dataset)
     rows, clean_index = [], {}
-
-    def evaluate(corruption, severity, logits, features):
-        """Calibra e misura tutte le regole su un dominio. Sul clean salva le threshold per clean_threshold."""
+    # Comincio dal clean (severity 0), così ho già le sue threshold quando passo alle corruption.
+    domains = [("none", 0)] + [(corruption, severity) for corruption in CORRUPTIONS for severity in SEVERITIES]
+    for corruption, severity in domains:
+        if severity == 0:
+            images = test_images
+            logits = load_logits(dataset, regime, seed)
+        else:
+            images = load_cifar_c(dataset, corruption)[severity - 1]
+            logits = np.asarray(load_logits(dataset, regime, seed, corruption, severity))
+        # Le feature di CIFAR-C sono salvate solo per 8 reti. Le ricalcolo sempre, così tutte le reti seguono
+        # la stessa strada. I logits restano quelli salvati, gli stessi di run_offline.py.
+        _, features = predict(model, images, dataset, device, return_features=True)
         correct = logits.argmax(axis=2) == labels[:, None]
-        for rule in RULES:
-            losses, exits = consistency_losses(logits, scores_of(rule, logits, features))
+        # Ogni regola dà gli score (N, 8) delle head. Esco alla prima head con score sopra lambda.
+        rules = {
+            "max_softmax": conf_measures(logits[:, :8]),
+            "entropy": entropy_scores(logits),
+            "patience": patience_scores(logits),
+            "agreement": cost_aware_scores(agreement, logits, NO_COST),
+            "pomponi": pomponi_scores(features, *pomponi),
+        }
+        for rule, scores in rules.items():
+            losses, exits = consistency_losses(logits, scores)
             for bound, choose in (("wsr", ucb_index), ("cp", cp_index)):
                 for split_index, (_, cal_rows, eval_rows) in enumerate(splits):
                     index = choose(losses[:, cal_rows])
@@ -185,17 +185,6 @@ def analyse_run(run):
                     for method, chosen in methods:
                         result = measure(losses, exits, correct, chosen, eval_rows, fractions)
                         rows.append({**key, "method": method, **result})
-
-    _, test_images, _ = cifar_arrays(dataset)
-    evaluate("none", 0, load_logits(dataset, regime, seed), features_of(model, test_images, dataset, device))
-    for corruption in CORRUPTIONS:
-        images = load_cifar_c(dataset, corruption)
-        for severity in SEVERITIES:
-            # Le feature di CIFAR-C sono salvate solo per 8 reti. Le ricalcolo sempre, così tutte le reti seguono
-            # la stessa strada. I logits restano quelli salvati, gli stessi di run_offline.py.
-            features = features_of(model, images[severity - 1], dataset, device)
-            logits = np.asarray(load_logits(dataset, regime, seed, corruption, severity))
-            evaluate(corruption, severity, logits, features)
 
     path = run_file(dataset, regime, seed)
     pd.DataFrame(rows)[COLUMNS].to_csv(path + ".tmp", index=False)

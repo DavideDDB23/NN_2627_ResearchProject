@@ -87,13 +87,6 @@ def early_exit_forward(model, image, rule, threshold, agreement):
     return 9
 
 
-def run_method(model, image, method, threshold, agreement):
-    """Esegue un metodo su un'immagine e restituisce l'exit usato."""
-    if method == "plain":
-        return plain_forward(model, image)
-    return early_exit_forward(model, image, method, threshold, agreement)
-
-
 def agreement_weights(models):
     """Estrae (mean, scale, coef, intercept) per calcolare l'agreement senza chiamare predict_proba su una riga.
     Se il target di una head è costante, mantengo la probabilità restituita da fit_cost_aware."""
@@ -112,20 +105,15 @@ def load_pomponi(model, dataset, regime, seed):
 
 
 def summarize(results):
-    """Per dataset, dominio e metodo stampa il tempo medio per immagine, i savings di tempo rispetto alla plain
+    """Per dataset, severity e metodo stampa il tempo medio per immagine, i savings di tempo rispetto alla plain
     e i savings in MAC con gli stessi exit."""
-    results["domain"] = np.where(results.severity == 0, "clean", f"severity {SEVERITY}")
-    lines = []
-    for (dataset, domain), group in results.groupby(["dataset", "domain"]):
-        fractions = fractions_of(dataset)
-        plain_ms = group[group.method == "plain"].ms.mean()
-        for method in METHODS[1:]:
-            chosen = group[group.method == method]
-            time_savings = 1 - chosen.ms.mean() / plain_ms
-            mac_savings = 1 - fractions[chosen.exit.to_numpy() - 1].mean()
-            lines.append({"dataset": dataset, "domain": domain, "method": method, "ms": chosen.ms.mean(),
-                          "plain_ms": plain_ms, "time_savings": time_savings, "mac_savings": mac_savings})
-    print(pd.DataFrame(lines).round(3).to_string(index=False))
+    fractions = {dataset: fractions_of(dataset) for dataset in DATASETS}
+    # Per ogni misura prendo la frazione dei MAC della plain spesa fino all'exit usato.
+    results["macs"] = [fractions[dataset][number - 1] for dataset, number in zip(results.dataset, results.exit)]
+    means = results.groupby(["dataset", "severity", "method"])[["ms", "macs"]].mean().unstack("method")
+    print("ms per image\n" + means.ms[METHODS].round(3).to_string())
+    print("\ntime savings\n" + (1 - means.ms[METHODS[1:]].div(means.ms.plain, axis=0)).round(3).to_string())
+    print("\nMAC savings\n" + (1 - means.macs[METHODS[1:]]).round(3).to_string())
 
 
 def main():
@@ -157,18 +145,22 @@ def main():
                 # Prima del warmup uso lo stesso layout NCHW contiguo sul clean e su CIFAR-C.
                 batch = batch.contiguous()
                 thresholds = {rule: lambdas[dataset, regime, seed, rule, corruption] for rule in METHODS[1:]}
-                thresholds["plain"] = None
                 for _ in range(WARMUP):
-                    for method in METHODS:
-                        run_method(model, batch[:1], method, thresholds[method], agreement)
+                    plain_forward(model, batch[:1])
+                    for rule, threshold in thresholds.items():
+                        early_exit_forward(model, batch[:1], rule, threshold, agreement)
                 for position, image_row in enumerate(rows):
                     image = batch[position:position + 1]
                     times, exits = {method: [] for method in METHODS}, {}
                     for _ in range(REPEATS):
-                        for method in METHODS:
+                        # Chiamo la plain a parte, così nel suo tempo non entra nessuna scelta del metodo.
+                        start = time.perf_counter()
+                        exits["plain"] = plain_forward(model, image)
+                        times["plain"].append(time.perf_counter() - start)
+                        for rule, threshold in thresholds.items():
                             start = time.perf_counter()
-                            exits[method] = run_method(model, image, method, thresholds[method], agreement)
-                            times[method].append(time.perf_counter() - start)
+                            exits[rule] = early_exit_forward(model, image, rule, threshold, agreement)
+                            times[rule].append(time.perf_counter() - start)
                     for method in METHODS:
                         records.append({"dataset": dataset, "regime": regime, "seed": seed, "corruption": corruption,
                                         "severity": severity, "image": image_row, "method": method,
